@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import ItemForm from "@/components/item-form";
+import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
 import type { Item } from "@/lib/items";
 
@@ -19,17 +20,22 @@ export default function EditListingPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-10">
-      <Link href="/my-listings" className="text-sm text-zinc-500 hover:underline">
+    <div className="mx-auto w-full max-w-xl px-4 py-12">
+      <Link
+        href="/my-listings"
+        className="text-caption font-bold uppercase tracking-button text-muted underline decoration-2 underline-offset-4 hover:text-ink focus-visible:shadow-focus focus-visible:outline-none"
+      >
         ← Back to my listings
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">Edit listing</h1>
+      <h1 className="mt-3 font-display text-headline uppercase">Edit listing</h1>
 
-      <div className="mt-6 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm">
-        <Suspense fallback={<div className="h-96 animate-pulse rounded-xl bg-zinc-100" />}>
+      <Card className="mt-6">
+        <Suspense
+          fallback={<div className="h-96 animate-pulse border-2 border-line bg-surface" />}
+        >
           <EditForm params={params} />
         </Suspense>
-      </div>
+      </Card>
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { deleteItem, markAsSold } from "@/app/my-listings/actions";
+import { Button } from "@/components/ui/button";
 
 // Edit / Mark as sold / Delete buttons for one listing.
 // This is a Client Component only because it needs a confirm dialog and a
@@ -32,32 +33,31 @@ export default function ItemActions({ itemId, isSold }: { itemId: string; isSold
     });
   }
 
-  const buttonClass =
-    "inline-flex h-9 items-center justify-center rounded-lg border px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
-
   return (
     <div className="flex flex-wrap items-center gap-2">
       {!isSold && (
-        <button
+        <Button
           type="button"
+          variant="secondary"
+          size="sm"
           onClick={handleMarkSold}
           disabled={pending}
-          className={`${buttonClass} border-emerald-300 text-emerald-800 hover:bg-emerald-50`}
         >
           Mark as sold
-        </button>
+        </Button>
       )}
 
-      <button
+      <Button
         type="button"
+        variant="danger"
+        size="sm"
         onClick={handleDelete}
         disabled={pending}
-        className={`${buttonClass} border-red-200 text-red-700 hover:bg-red-50`}
       >
         {pending ? "Working…" : "Delete"}
-      </button>
+      </Button>
 
-      {error && <span className="text-sm text-red-700">{error}</span>}
+      {error && <span className="text-caption text-accent-strong">{error}</span>}
     </div>
   );
 }

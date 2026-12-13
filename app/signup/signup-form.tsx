@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { FormError, Label } from "@/components/ui/label";
 
 export default function SignupForm() {
   const [fullName, setFullName] = useState("");
@@ -63,16 +66,19 @@ export default function SignupForm() {
 
   if (done) {
     return (
-      <div className="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
-        <p className="font-semibold">Check your email</p>
-        <p className="mt-1">
-          We sent a confirmation link to <span className="font-medium">{email}</span>.
+      <div className="mt-6 border-2 border-success bg-success-soft p-4 text-small">
+        <p className="text-overline font-bold uppercase text-success">Check your email</p>
+        <p className="mt-2">
+          We sent a confirmation link to <span className="font-bold">{email}</span>.
           Open it to finish creating your account.
         </p>
         <p className="mt-3">
           Nothing yet? Wait a minute, check spam, then try again.
         </p>
-        <Link href="/login" className="mt-3 inline-block font-medium text-emerald-800 underline">
+        <Link
+          href="/login"
+          className="mt-3 inline-block font-bold underline decoration-2 underline-offset-4 focus-visible:shadow-focus focus-visible:outline-none"
+        >
           Go to log in
         </Link>
       </div>
@@ -81,9 +87,10 @@ export default function SignupForm() {
 
   return (
     <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Full name
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="signup-name">Full name</Label>
+        <Input
+          id="signup-name"
           type="text"
           name="fullName"
           required
@@ -91,13 +98,13 @@ export default function SignupForm() {
           placeholder="Your name"
           value={fullName}
           onChange={(event) => setFullName(event.target.value)}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base font-normal text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
         />
-      </label>
+      </div>
 
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Email
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="signup-email">Email</Label>
+        <Input
+          id="signup-email"
           type="email"
           name="email"
           required
@@ -105,13 +112,13 @@ export default function SignupForm() {
           placeholder="you@college.edu"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base font-normal text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
         />
-      </label>
+      </div>
 
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        Password
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="signup-password">Password</Label>
+        <Input
+          id="signup-password"
           type="password"
           name="password"
           required
@@ -120,25 +127,16 @@ export default function SignupForm() {
           placeholder="At least 8 characters"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base font-normal text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
         />
-      </label>
+      </div>
 
-      {error && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <FormError>{error}</FormError>}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="mt-2 inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" disabled={pending} className="mt-2 w-full">
         {pending ? "Creating account…" : "Create account"}
-      </button>
+      </Button>
 
-      <p className="text-center text-xs text-zinc-500">
+      <p className="text-center text-caption text-muted">
         You must confirm your email before you can log in.
       </p>
     </form>

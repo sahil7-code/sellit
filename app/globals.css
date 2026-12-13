@@ -1,19 +1,101 @@
 @import "tailwindcss";
 
-:root {
-  --background: #fafafa;
-  --foreground: #18181b;
-}
+/*
+  Design tokens from DESIGN.md.
+  Everything in the UI should use these token classes (bg-ink, text-muted,
+  border-line, text-display, ...) instead of raw colors or pixel values.
+*/
 
+/* Font families. The CSS variables are created by next/font in app/layout.tsx. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-archivo), Impact, "Arial Black", sans-serif;
+  --font-sans: var(--font-work-sans), -apple-system, "Segoe UI", Helvetica, sans-serif;
+  --font-mono: var(--font-space-mono), "Courier New", Consolas, monospace;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+@theme {
+  /* Brand and surfaces */
+  --color-ink: #0a0a0a;
+  --color-ink-soft: #262626;
+  --color-accent: #ef4444;
+  --color-accent-strong: #dc2626;
+  --color-accent-deep: #b91c1c;
+  --color-page: #fafafa;
+  --color-surface: #f5f5f5;
+  --color-surface-raised: #e5e5e5;
+
+  /* Text */
+  --color-muted: #525252;
+  --color-faint: #a3a3a3;
+
+  /* Borders */
+  --color-line: #e5e5e5;
+  --color-line-medium: #d4d4d4;
+
+  /* Status colors */
+  --color-success: #16a34a;
+  --color-success-soft: #f0fdf4;
+  --color-warning: #ca8a04;
+  --color-warning-soft: #fefce8;
+  --color-danger-soft: #fef2f2;
+
+  /* Type scale: size, line height and letter spacing in one class. */
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+
+  --text-headline: 2.375rem;
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.02em;
+
+  --text-subhead: 1.5rem;
+  --text-subhead--line-height: 1.2;
+  --text-subhead--letter-spacing: -0.01em;
+
+  --text-lede: 1.25rem;
+  --text-lede--line-height: 1.65;
+
+  --text-body: 1rem;
+  --text-body--line-height: 1.7;
+
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.6;
+
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.5;
+  --text-caption--letter-spacing: 0.01em;
+
+  --text-overline: 0.6875rem;
+  --text-overline--line-height: 1.4;
+  --text-overline--letter-spacing: 0.12em;
+
+  --text-code: 0.875rem;
+  --text-code--line-height: 1.6;
+
+  /* Button text sizes */
+  --text-button-sm: 0.75rem;
+  --text-button-md: 0.875rem;
+  --text-button-lg: 1rem;
+
+  /* Letter spacing used by buttons, labels and chips. */
+  --tracking-button: 0.06em;
+  --tracking-chip: 0.04em;
+
+  /* Component sizes (8px spacing grid). */
+  --spacing-field: 2.75rem;
+  --spacing-control: 1.125rem;
+
+  /* The focus ring from DESIGN.md: page-colored inner ring, black outer ring. */
+  --shadow-focus: 0 0 0 2px var(--color-page), 0 0 0 4px var(--color-ink);
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+
+  /* Selecting text uses the two core colors, never the red accent. */
+  ::selection {
+    @apply bg-ink text-page;
+  }
 }

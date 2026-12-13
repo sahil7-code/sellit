@@ -3,6 +3,9 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { createItem } from "@/app/sell/actions";
 import { updateItem } from "@/app/my-listings/actions";
+import { Button } from "@/components/ui/button";
+import { Input, Select, Textarea } from "@/components/ui/input";
+import { FieldHint, FormError, Label } from "@/components/ui/label";
 import { createClient } from "@/lib/supabase/client";
 import {
   ALLOWED_PHOTO_TYPES,
@@ -175,15 +178,14 @@ export default function ItemForm(props: Props) {
     // On success the Server Action redirects to /my-listings.
   }
 
-  const inputClass =
-    "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20";
-  const labelClass = "flex flex-col gap-1.5 text-sm font-medium";
-
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <label className={labelClass}>
-        Title <span className="text-red-600">*</span>
-        <input
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="item-title">
+          Title <span className="text-faint">*</span>
+        </Label>
+        <Input
+          id="item-title"
           type="text"
           name="title"
           required
@@ -191,27 +193,29 @@ export default function ItemForm(props: Props) {
           placeholder="Engineering Mathematics textbook"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          className={inputClass}
         />
-      </label>
+      </div>
 
-      <label className={labelClass}>
-        Description
-        <textarea
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="item-description">Description</Label>
+        <Textarea
+          id="item-description"
           name="description"
           rows={4}
           maxLength={2000}
           placeholder="Condition, edition, why you are selling it…"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
-          className={`${inputClass} resize-y`}
         />
-      </label>
+      </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className={labelClass}>
-          Price (₹) <span className="text-red-600">*</span>
-          <input
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="item-price">
+            Price (₹) <span className="text-faint">*</span>
+          </Label>
+          <Input
+            id="item-price"
             type="text"
             name="price"
             required
@@ -219,17 +223,18 @@ export default function ItemForm(props: Props) {
             placeholder="1200"
             value={price}
             onChange={(event) => setPrice(event.target.value)}
-            className={inputClass}
           />
-        </label>
+        </div>
 
-        <label className={labelClass}>
-          Category <span className="text-red-600">*</span>
-          <select
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="item-category">
+            Category <span className="text-faint">*</span>
+          </Label>
+          <Select
+            id="item-category"
             name="category"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
-            className={inputClass}
           >
             <option value="">Choose a category</option>
             {CATEGORIES.map((option) => (
@@ -237,16 +242,18 @@ export default function ItemForm(props: Props) {
                 {option}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </div>
 
-        <label className={labelClass}>
-          Condition <span className="text-red-600">*</span>
-          <select
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="item-condition">
+            Condition <span className="text-faint">*</span>
+          </Label>
+          <Select
+            id="item-condition"
             name="condition"
             value={condition}
             onChange={(event) => setCondition(event.target.value)}
-            className={inputClass}
           >
             <option value="">Choose a condition</option>
             {CONDITIONS.map((option) => (
@@ -254,29 +261,32 @@ export default function ItemForm(props: Props) {
                 {option}
               </option>
             ))}
-          </select>
-        </label>
+          </Select>
+        </div>
       </div>
 
-      <label className="flex items-center gap-2 text-sm font-medium">
+      <label className="flex items-center gap-2.5 text-small text-ink">
         <input
           type="checkbox"
           name="negotiable"
           checked={negotiable}
           onChange={(event) => setNegotiable(event.target.checked)}
-          className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+          className="size-control shrink-0 cursor-pointer accent-ink"
         />
         Price is negotiable
       </label>
 
       {/* Photos */}
       <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">Photos</span>
+        <Label htmlFor="item-photos">Photos</Label>
 
         {photoCount > 0 && (
           <ul className="grid grid-cols-4 gap-2">
             {existingPhotos.map((url) => (
-              <li key={url} className="relative aspect-square overflow-hidden rounded-lg bg-zinc-100">
+              <li
+                key={url}
+                className="relative aspect-square overflow-hidden border-2 border-line bg-surface"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={url} alt="" className="h-full w-full object-cover" />
                 <RemovePhotoButton onClick={() => removeExistingPhoto(url)} disabled={pending} />
@@ -285,7 +295,7 @@ export default function ItemForm(props: Props) {
             {newPhotos.map((photo, index) => (
               <li
                 key={photo.preview}
-                className="relative aspect-square overflow-hidden rounded-lg bg-zinc-100"
+                className="relative aspect-square overflow-hidden border-2 border-line bg-surface"
               >
                 {/* Local preview before upload, so a plain img tag is enough. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -297,38 +307,31 @@ export default function ItemForm(props: Props) {
         )}
 
         <input
+          id="item-photos"
           type="file"
           accept={ALLOWED_PHOTO_TYPES.join(",")}
           multiple
           onChange={handleFiles}
           disabled={pending || photoCount >= MAX_PHOTOS}
-          className="block w-full cursor-pointer rounded-lg border border-zinc-300 bg-white p-2 text-sm text-zinc-600 file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-zinc-900 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="block w-full cursor-pointer border-2 border-line-medium bg-page p-2 text-small text-muted file:mr-3 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:py-2 file:font-sans file:text-caption file:font-bold file:uppercase file:tracking-button file:text-page disabled:cursor-not-allowed disabled:opacity-50"
         />
 
-        <p className="text-xs text-zinc-500">
+        <FieldHint>
           Up to {MAX_PHOTOS} photos, JPG/PNG/WebP, 5 MB each. {photoCount}/{MAX_PHOTOS} added.
-        </p>
+        </FieldHint>
       </div>
 
-      {error && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <FormError>{error}</FormError>}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="inline-flex h-11 items-center justify-center rounded-lg bg-emerald-600 px-4 font-medium text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <Button type="submit" disabled={pending} className="w-full">
         {pending
           ? "Saving…"
           : props.mode === "edit"
             ? "Save changes"
             : "Post item"}
-      </button>
+      </Button>
 
-      <p className="text-center text-xs text-zinc-500">
+      <p className="text-center text-caption text-muted">
         {props.mode === "edit"
           ? "Removing a photo deletes it when you save."
           : "You can change or delete the listing later from My listings."}
@@ -345,7 +348,7 @@ function RemovePhotoButton({ onClick, disabled }: { onClick: () => void; disable
       onClick={onClick}
       disabled={disabled}
       aria-label="Remove photo"
-      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-sm leading-none text-white transition-colors hover:bg-black/80 disabled:opacity-50"
+      className="absolute right-1 top-1 flex size-6 items-center justify-center border-2 border-page bg-ink text-small leading-none text-page transition-colors hover:bg-ink-soft disabled:opacity-50"
     >
       ×
     </button>

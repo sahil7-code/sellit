@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Button, LinkButton } from "@/components/ui/button";
 
 // Shows who is logged in, right in the top bar.
 // Before this existed, the header always said "Log in" even when the browser
@@ -67,36 +67,28 @@ export default function AuthStatus() {
   // Nothing known yet: show an empty placeholder of the same size so the
   // header does not jump around on slow connections.
   if (status === "loading") {
-    return <span className="h-9 w-16 animate-pulse rounded-full bg-zinc-100" />;
+    return <span className="h-9 w-16 animate-pulse bg-surface-raised" />;
   }
 
   if (email) {
     return (
       <div className="flex items-center gap-1">
         <span
-          className="hidden max-w-36 truncate text-zinc-500 sm:inline"
+          className="hidden max-w-36 truncate font-mono text-caption text-muted sm:inline"
           title={email}
         >
           {email}
         </span>
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={pending}
-          className="inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-zinc-300 px-3 font-medium text-zinc-700 transition-colors hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <Button variant="ghost" size="sm" onClick={handleLogout} disabled={pending}>
           {pending ? "Logging out…" : "Log out"}
-        </button>
+        </Button>
       </div>
     );
   }
 
   return (
-    <Link
-      href="/login"
-      className="rounded-full bg-zinc-900 px-3 py-2 font-medium text-white transition-colors hover:bg-zinc-700"
-    >
+    <LinkButton href="/login" variant="secondary" size="sm">
       Log in
-    </Link>
+    </LinkButton>
   );
 }

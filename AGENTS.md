@@ -69,6 +69,7 @@ Books and Notes, Electronics, Cycles and Vehicles, Hostel and Room Items, Clothe
 - Keep code simple and commented for a beginner. No extra libraries unless needed.
 - Work one phase at a time. After each phase, stop and tell me how to test it.
 - Do not add online payments. Price talk and meetups happen in chat.
+-Follow DESIGN.md for all UI. Define colors, fonts, spacing and borders as Tailwind theme tokens, never hardcode them in components. Item photos are allowed; only decorative imagery is banned. Use red only for the primary action and for Sold/Error states.
 
 ## Phases
 0 Setup, 1 Auth + landing, 2 Database + selling, 3 Browsing, 4 Chat, 5 Polish, 6 Deploy
