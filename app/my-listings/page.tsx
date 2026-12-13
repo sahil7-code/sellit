@@ -47,8 +47,8 @@ async function MyListings() {
     redirect("/login");
   }
 
-  // Row Level Security also allows sold items here, because they belong
-  // to this user.
+  // Filtering by seller_id is what keeps this list to the current user.
+  // It also lets sold items show up here, which is what we want.
   const { data, error } = await supabase
     .from("items")
     .select("*")

@@ -118,12 +118,14 @@ create index if not exists items_seller_idx     on public.items (seller_id);
 
 alter table public.items enable row level security;
 
--- Logged-out visitors see available items. A seller always sees their own
--- items, including sold ones (needed by "My listings").
+-- Anyone (even logged out) may read items, including sold ones. The Buy page
+-- still asks only for status = 'available', and a link to a sold item can show
+-- its "Sold" page instead of a 404.
 drop policy if exists "items are public when available" on public.items;
-create policy "items are public when available"
+drop policy if exists "items are public" on public.items;
+create policy "items are public"
   on public.items for select
-  using (status = 'available' or seller_id = (select auth.uid()));
+  using (true);
 
 -- You may only create items as yourself, and always as "available".
 drop policy if exists "users create their own items" on public.items;

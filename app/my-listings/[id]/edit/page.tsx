@@ -52,9 +52,9 @@ async function EditForm({ params }: { params: Promise<{ id: string }> }) {
   }
 
   // Only the seller may open the edit form. Row Level Security lets any
-  // visitor read *available* items (that is how the Buy feed works), so
-  // filtering by id alone would also find someone else's item. Filtering by
-  // seller_id too means another user's item is simply "not found".
+  // visitor read items (including sold ones, so old links still show a Sold
+  // page), so filtering by id alone would also find someone else's item.
+  // Filtering by seller_id too means another user's item is "not found".
   const { data } = await supabase
     .from("items")
     .select("*")
