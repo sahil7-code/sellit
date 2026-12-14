@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+
+export const metadata: Metadata = {
+  title: "Sell It — buy and sell on your campus",
+  description:
+    "A marketplace for students of one college to buy and sell second-hand books, electronics, cycles and hostel items.",
+};
 
 // Small highlights shown under the two main buttons.
 const highlights = [

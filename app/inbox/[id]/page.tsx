@@ -12,7 +12,7 @@ import { formatPrice } from "@/lib/items";
 import { one, otherPersonName, type ConversationRow, type Message } from "@/lib/chat";
 
 export const metadata: Metadata = {
-  title: "Chat · Sell It",
+  title: "Chat",
 };
 
 // One conversation page. The id comes from the URL: /inbox/<conversation-id>.
@@ -78,12 +78,16 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
   // Load the messages in order (oldest first) so the chat reads naturally.
   const { data: messageData } = await supabase
     .from("messages")
-    .select("id, conversation_id, sender_id, body, created_at")
+    .select("id, conversation_id, sender_id, body, created_at, deleted_at")
     .eq("conversation_id", conversation.id)
     .order("created_at", { ascending: true })
     .limit(200);
 
-  const messages = (messageData ?? []) as Message[];
+  // For a deleted message we never send the original text to the browser.
+  // The chat shows "This message was deleted" instead.
+  const messages = ((messageData ?? []) as Message[]).map((message) =>
+    message.deleted_at ? { ...message, body: "" } : message
+  );
   const isSeller = user.id === conversation.seller_id;
   const otherName = otherPersonName(conversation, user.id);
 
@@ -157,6 +161,7 @@ async function Conversation({ params }: { params: Promise<{ id: string }> }) {
 
       <ChatRoom
         conversationId={conversation.id}
+        itemId={item.id}
         currentUserId={user.id}
         initialMessages={messages}
       />

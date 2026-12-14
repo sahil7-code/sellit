@@ -4,7 +4,7 @@ import SignupForm from "./signup-form";
 import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Sign up · Sell It",
+  title: "Sign up",
 };
 
 export default function SignupPage() {

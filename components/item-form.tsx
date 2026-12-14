@@ -11,8 +11,10 @@ import {
   ALLOWED_PHOTO_TYPES,
   CATEGORIES,
   CONDITIONS,
+  MAX_DESCRIPTION_LENGTH,
   MAX_PHOTOS,
   MAX_PHOTO_BYTES,
+  MAX_TITLE_LENGTH,
   PHOTO_BUCKET,
   validateItem,
   type Item,
@@ -180,6 +182,15 @@ export default function ItemForm(props: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      {props.mode === "create" && (
+        <div className="border-2 border-line-medium bg-surface px-4 py-3">
+          <p className="text-overline font-bold uppercase tracking-button text-ink">Not allowed</p>
+          <p className="mt-1 text-small text-muted">
+            No weapons, drugs, alcohol, or stolen goods. Listings that break this rule may be removed.
+          </p>
+        </div>
+      )}
+
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="item-title">
           Title <span className="text-faint">*</span>
@@ -189,7 +200,7 @@ export default function ItemForm(props: Props) {
           type="text"
           name="title"
           required
-          maxLength={100}
+          maxLength={MAX_TITLE_LENGTH}
           placeholder="Engineering Mathematics textbook"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
@@ -202,7 +213,7 @@ export default function ItemForm(props: Props) {
           id="item-description"
           name="description"
           rows={4}
-          maxLength={2000}
+          maxLength={MAX_DESCRIPTION_LENGTH}
           placeholder="Condition, edition, why you are selling it…"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
@@ -265,13 +276,13 @@ export default function ItemForm(props: Props) {
         </div>
       </div>
 
-      <label className="flex items-center gap-2.5 text-small text-ink">
+      <label className="flex min-h-11 items-center gap-2.5 text-small text-ink">
         <input
           type="checkbox"
           name="negotiable"
           checked={negotiable}
           onChange={(event) => setNegotiable(event.target.checked)}
-          className="size-control shrink-0 cursor-pointer accent-ink"
+          className="size-control shrink-0 cursor-pointer accent-ink focus-visible:shadow-focus focus-visible:outline-none"
         />
         Price is negotiable
       </label>
@@ -313,7 +324,7 @@ export default function ItemForm(props: Props) {
           multiple
           onChange={handleFiles}
           disabled={pending || photoCount >= MAX_PHOTOS}
-          className="block w-full cursor-pointer border-2 border-line-medium bg-page p-2 text-small text-muted file:mr-3 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:py-2 file:font-sans file:text-caption file:font-bold file:uppercase file:tracking-button file:text-page disabled:cursor-not-allowed disabled:opacity-50"
+          className="block min-h-11 w-full cursor-pointer border-2 border-line-medium bg-page p-2 text-small text-muted file:mr-3 file:cursor-pointer file:border-0 file:bg-ink file:px-4 file:py-2 file:font-sans file:text-caption file:font-bold file:uppercase file:tracking-button file:text-page focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
         />
 
         <FieldHint>
@@ -348,7 +359,7 @@ function RemovePhotoButton({ onClick, disabled }: { onClick: () => void; disable
       onClick={onClick}
       disabled={disabled}
       aria-label="Remove photo"
-      className="absolute right-1 top-1 flex size-6 items-center justify-center border-2 border-page bg-ink text-small leading-none text-page transition-colors hover:bg-ink-soft disabled:opacity-50"
+      className="absolute right-1 top-1 flex min-h-11 min-w-11 items-center justify-center border-2 border-page bg-ink text-body leading-none text-page transition-colors hover:bg-ink-soft focus-visible:shadow-focus focus-visible:outline-none disabled:opacity-50"
     >
       ×
     </button>

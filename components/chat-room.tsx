@@ -1,27 +1,43 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { markConversationRead, sendMessage } from "@/app/inbox/actions";
+import {
+  deleteMessage,
+  markConversationRead,
+  sendMessage,
+  startChatWithMessage,
+} from "@/app/inbox/actions";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { Textarea } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
-import { MAX_MESSAGE_LENGTH, type Message } from "@/lib/chat";
+import { DELETED_MESSAGE_TEXT, MAX_MESSAGE_LENGTH, type Message } from "@/lib/chat";
 
 type Props = {
-  conversationId: string;
+  // null means the chat does not exist yet. The buyer's first message creates it.
+  conversationId: string | null;
+  itemId: string;
   currentUserId: string;
   initialMessages: Message[];
 };
 
 // The live chat view: message list + send box.
 // Messages arrive in real time through Supabase Realtime (a subscription to
-// new rows in the messages table for this conversation).
-export default function ChatRoom({ conversationId, currentUserId, initialMessages }: Props) {
+// new rows in the messages table for this conversation). Deletes arrive as
+// UPDATE events, so the other person sees the placeholder immediately.
+export default function ChatRoom({
+  conversationId,
+  itemId,
+  currentUserId,
+  initialMessages,
+}: Props) {
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const isNewChat = conversationId === null;
 
   // The scrollable message area. We keep it pinned to the newest message.
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -49,8 +65,11 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
   }
 
   // Opened the chat: mark it read and jump to the latest message.
+  // A new (not yet saved) chat has nothing to mark.
   useEffect(() => {
-    void markConversationRead(conversationId);
+    if (conversationId) {
+      void markConversationRead(conversationId);
+    }
     scrollToBottom("auto");
   }, [conversationId]);
 
@@ -62,8 +81,10 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
     }
   }, [messages.length]);
 
-  // Real-time updates: listen for new messages in this conversation.
+  // Real-time updates: listen for new messages and for soft deletes.
   useEffect(() => {
+    if (!conversationId) return;
+
     const supabase = createClient();
 
     const channel = supabase
@@ -78,21 +99,49 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
         },
         (payload) => {
           const incoming = payload.new as Message;
+          const saved: Message = {
+            ...incoming,
+            deleted_at: incoming.deleted_at ?? null,
+          };
 
           // The sender already added their own message from the server response.
           // This check stops the same message showing up twice.
           setMessages((current) => {
-            if (current.some((message) => message.id === incoming.id)) {
+            if (current.some((message) => message.id === saved.id)) {
               return current;
             }
-            return [...current, incoming];
+            return [...current, saved];
           });
 
           // A message from the other person arrived while this page is open,
           // so mark the conversation as read.
-          if (incoming.sender_id !== currentUserId) {
+          if (saved.sender_id !== currentUserId) {
             void markConversationRead(conversationId);
           }
+        }
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "messages",
+          filter: `conversation_id=eq.${conversationId}`,
+        },
+        (payload) => {
+          const updated = payload.new as { id: string; deleted_at: string | null };
+
+          // We only use the update to hide a deleted message. Never replace the
+          // local body from a realtime event.
+          if (!updated.deleted_at) return;
+
+          setMessages((current) =>
+            current.map((message) =>
+              message.id === updated.id
+                ? { ...message, body: "", deleted_at: updated.deleted_at }
+                : message
+            )
+          );
         }
       )
       .subscribe();
@@ -111,6 +160,16 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
     stickToBottomRef.current = true;
 
     startTransition(async () => {
+      // No conversation yet: the database function creates it together with
+      // this first message, then redirects to the normal chat page.
+      if (!conversationId) {
+        const result = await startChatWithMessage(itemId, body);
+        if (result.error) {
+          setError(result.error);
+        }
+        return;
+      }
+
       const result = await sendMessage(conversationId, body);
 
       if (result.error) {
@@ -133,6 +192,38 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
     });
   }
 
+  async function handleDelete(message: Message) {
+    if (deletingId) return;
+
+    const confirmed = window.confirm("Delete this message? This cannot be undone.");
+    if (!confirmed) return;
+
+    setError(null);
+    setDeletingId(message.id);
+
+    try {
+      const result = await deleteMessage(message.id);
+
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+
+      // Hide it locally right away. The realtime UPDATE does the same for
+      // the other person (and for our other open tabs).
+      const deletedAt = result.deletedAt ?? new Date().toISOString();
+      setMessages((current) =>
+        current.map((item) =>
+          item.id === message.id ? { ...item, body: "", deleted_at: deletedAt } : item
+        )
+      );
+    } catch {
+      setError("Could not delete the message. Please try again.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div className="mt-6 flex min-h-0 flex-1 flex-col">
       <div
@@ -146,13 +237,17 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
           <div className="flex min-h-[36vh] flex-col items-center justify-center px-4 text-center">
             <p className="font-display text-subhead uppercase">No messages yet</p>
             <p className="mt-2 max-w-xs text-small text-muted">
-              Say hi and ask about the item, price, or where to meet on campus.
+              {isNewChat
+                ? "Send the first message to start the chat. Ask about the item, price, or where to meet."
+                : "Say hi and ask about the item, price, or where to meet on campus."}
             </p>
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
             {messages.map((message) => {
               const mine = message.sender_id === currentUserId;
+              const deleted = Boolean(message.deleted_at);
+
               return (
                 <li
                   key={message.id}
@@ -165,19 +260,53 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
                         ? "border-ink bg-ink text-page"
                         : "border-line-medium bg-page text-ink"
                     )}
+                    // A deleted message cannot be copied, even though the
+                    // database still stores the original row for audit/history.
+                    onCopy={deleted ? (event) => event.preventDefault() : undefined}
                   >
-                    <p className="whitespace-pre-wrap break-words text-small leading-relaxed">
-                      {message.body}
-                    </p>
-                    <p
+                    {deleted ? (
+                      <p
+                        className={cn(
+                          "select-none text-small leading-relaxed",
+                          mine ? "text-page/70" : "text-muted"
+                        )}
+                      >
+                        {DELETED_MESSAGE_TEXT}
+                      </p>
+                    ) : (
+                      <p className="whitespace-pre-wrap break-words text-small leading-relaxed">
+                        {message.body}
+                      </p>
+                    )}
+
+                    <div
                       className={cn(
-                        "mt-2 font-mono text-[11px] leading-none",
-                        mine ? "text-page/70" : "text-muted"
+                        "mt-2 flex items-center gap-3",
+                        mine ? "justify-end" : "justify-start"
                       )}
                     >
-                      {formatMessageTime(message.created_at)}
-                      {mine ? " · You" : ""}
-                    </p>
+                      <p
+                        className={cn(
+                          "font-mono text-[11px] leading-none",
+                          mine ? "text-page/70" : "text-muted"
+                        )}
+                      >
+                        {formatMessageTime(message.created_at)}
+                        {mine ? " · You" : ""}
+                      </p>
+
+                      {mine && !deleted && (
+                        <button
+                          type="button"
+                          aria-label="Delete this message"
+                          onClick={() => handleDelete(message)}
+                          disabled={deletingId === message.id}
+                          className="min-h-11 shrink-0 font-sans text-[11px] font-bold uppercase tracking-button text-page/70 underline decoration-2 underline-offset-4 transition-colors hover:text-page focus-visible:shadow-focus focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-35"
+                        >
+                          {deletingId === message.id ? "Deleting…" : "Delete"}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </li>
               );
@@ -208,7 +337,9 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
             className="min-h-24 sm:min-h-0"
             onKeyDown={(event) => {
               // Enter sends; Shift+Enter makes a new line.
-              if (event.key === "Enter" && !event.shiftKey) {
+              // isComposing avoids sending while the user is still choosing a
+              // character with a phone/IME keyboard.
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 handleSend();
               }
@@ -225,7 +356,7 @@ export default function ChatRoom({ conversationId, currentUserId, initialMessage
 
         <div className="mt-2 flex items-start justify-between gap-3">
           <p className="text-caption text-muted">
-            Price and meetup details belong here. No online payments.
+            Meet in a public place on campus. Don&apos;t pay in advance.
           </p>
           <p className="shrink-0 font-mono text-caption text-faint">
             {draft.length}/{MAX_MESSAGE_LENGTH}

@@ -6,13 +6,20 @@ import type { ItemStatus } from "@/lib/items";
 
 export const MAX_MESSAGE_LENGTH = 2000;
 
+// Shown instead of a deleted message's text.
+export const DELETED_MESSAGE_TEXT = "This message was deleted";
+
 // One row from the messages table.
+// deleted_at is null for normal messages. When it holds a timestamp the
+// message was soft-deleted: the body is never shown again, but the row stays
+// so the other person still sees that something was sent.
 export type Message = {
   id: string;
   conversation_id: string;
   sender_id: string;
   body: string;
   created_at: string;
+  deleted_at: string | null;
 };
 
 export type Person = { full_name: string | null } | null;
@@ -70,6 +77,8 @@ export function isConversationUnread(
   lastMessage: Message | null
 ) {
   if (!lastMessage) return false;
+  // A deleted message is not new information, so it never shows a red dot.
+  if (lastMessage.deleted_at) return false;
   if (lastMessage.sender_id === userId) return false;
 
   const lastRead = myLastReadAt(conversation, userId);

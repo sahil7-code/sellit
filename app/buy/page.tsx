@@ -13,7 +13,8 @@ import {
 } from "@/lib/buy";
 
 export const metadata: Metadata = {
-  title: "Buy · Sell It",
+  title: "Buy",
+  description: "Browse second-hand items for sale by students on your campus.",
 };
 
 // The feed of items for sale. Anyone can browse, logged in or not.
@@ -73,6 +74,7 @@ async function Feed({
   const { data, error } = await query;
 
   if (error) {
+    console.error("Could not load buy feed:", error.message);
     return (
       <>
         <BuyFilters filters={filters} />
@@ -80,7 +82,7 @@ async function Feed({
           role="alert"
           className="mt-6 border-2 border-accent bg-danger-soft px-4 py-3 text-small text-accent-strong"
         >
-          Could not load items: {error.message}
+          Could not load items right now. Please refresh and try again.
         </p>
       </>
     );

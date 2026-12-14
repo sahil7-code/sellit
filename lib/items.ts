@@ -17,6 +17,8 @@ export const CATEGORIES: string[] = [
 // Must match the CHECK constraint in supabase/schema.sql.
 export const CONDITIONS: string[] = ["New", "Like new", "Good", "Fair"];
 
+export const MAX_TITLE_LENGTH = 100;
+export const MAX_DESCRIPTION_LENGTH = 2000;
 export const MAX_PHOTOS = 4;
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024; // 5 MB per photo
 export const PHOTO_BUCKET = "item-photos";
@@ -79,13 +81,13 @@ export function validateItem(draft: ItemDraft, photoCount = 0): ValidationResult
   if (title.length < 3) {
     return { ok: false, error: "Please enter a title (at least 3 characters)." };
   }
-  if (title.length > 100) {
-    return { ok: false, error: "The title must be 100 characters or fewer." };
+  if (title.length > MAX_TITLE_LENGTH) {
+    return { ok: false, error: `The title must be ${MAX_TITLE_LENGTH} characters or fewer.` };
   }
 
   const description = draft.description.trim();
-  if (description.length > 2000) {
-    return { ok: false, error: "The description must be 2000 characters or fewer." };
+  if (description.length > MAX_DESCRIPTION_LENGTH) {
+    return { ok: false, error: `The description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.` };
   }
 
   // Price is typed as text, so check it carefully.

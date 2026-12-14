@@ -65,7 +65,7 @@ export default function BuyFilters({ filters }: { filters: BuyFilters }) {
             {hasActiveFilters(filters) && (
               <Link
                 href="/buy"
-                className="text-caption font-bold uppercase tracking-button text-muted underline decoration-2 underline-offset-4 hover:text-ink focus-visible:shadow-focus focus-visible:outline-none"
+                className="inline-flex min-h-11 items-center text-caption font-bold uppercase tracking-button text-muted underline decoration-2 underline-offset-4 hover:text-ink focus-visible:shadow-focus focus-visible:outline-none"
               >
                 Clear all
               </Link>
@@ -78,7 +78,7 @@ export default function BuyFilters({ filters }: { filters: BuyFilters }) {
           so they live behind a native expandable row. From 640px up they are
           always visible. */}
       <details className="mt-4 sm:hidden">
-        <summary className="cursor-pointer border-2 border-line-medium bg-page px-3 py-2 text-caption font-bold uppercase tracking-button text-ink focus-visible:shadow-focus focus-visible:outline-none">
+        <summary className="flex min-h-11 cursor-pointer items-center border-2 border-line-medium bg-page px-3 py-2 text-caption font-bold uppercase tracking-button text-ink focus-visible:shadow-focus focus-visible:outline-none">
           Category: {filters.category || "All"}
         </summary>
         <CategoryChips filters={filters} className="mt-2" />
@@ -140,7 +140,7 @@ function FilterChipLink({
     <Link
       href={href}
       aria-current={selected ? "true" : undefined}
-      className="inline-flex focus-visible:shadow-focus focus-visible:outline-none"
+      className="inline-flex min-h-11 items-center focus-visible:shadow-focus focus-visible:outline-none"
     >
       <Chip selected={selected}>{label}</Chip>
     </Link>

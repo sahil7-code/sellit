@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { Item } from "@/lib/items";
 
 export const metadata: Metadata = {
-  title: "Edit listing · Sell It",
+  title: "Edit listing",
 };
 
 // Edit one of your own listings. The id comes from the URL.

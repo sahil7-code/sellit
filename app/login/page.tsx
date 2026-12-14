@@ -4,7 +4,7 @@ import LoginForm from "./login-form";
 import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Log in · Sell It",
+  title: "Log in",
 };
 
 export default function LoginPage() {

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatPrice, type Item } from "@/lib/items";
 
 export const metadata: Metadata = {
-  title: "My listings · Sell It",
+  title: "My listings",
 };
 
 // This page is protected by proxy.ts as well, but we check again here

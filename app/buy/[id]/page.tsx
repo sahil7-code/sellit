@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import ChatWithSellerButton from "@/components/chat-with-seller-button";
 import ItemGallery from "@/components/item-gallery";
+import ReportListing from "@/components/report-listing";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip, StatusChip } from "@/components/ui/chip";
@@ -14,9 +14,39 @@ import { formatPrice, type Item } from "@/lib/items";
 // An item plus the seller name that comes from the profiles table.
 type ItemWithSeller = Item & { profiles: { full_name: string } | null };
 
-export const metadata: Metadata = {
-  title: "Item · Sell It",
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const supabase = await createClient();
+
+  const { data } = await supabase
+    .from("items")
+    .select("title, description, price, category, status")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!data) {
+    return {
+      title: "Item not found",
+      description: "This listing is not available.",
+    };
+  }
+
+  const descriptionText = String(data.description ?? "").trim().replace(/\s+/g, " ");
+  const snippet = descriptionText.length > 120
+    ? `${descriptionText.slice(0, 117)}...`
+    : descriptionText;
+  const details = `${data.category} · ${formatPrice(Number(data.price))}`;
+  const description = snippet ? `${details} — ${snippet}` : details;
+
+  return {
+    title: data.status === "sold" ? `${data.title} (Sold)` : data.title,
+    description,
+  };
+}
 
 // Public item page. The id comes from the URL: /buy/<item-id>.
 export default function ItemPage({
@@ -162,12 +192,18 @@ async function ItemDetail({ params }: { params: Promise<{ id: string }> }) {
           </div>
         ) : (
           <div className="mt-6">
-            <ChatWithSellerButton itemId={item.id} />
+            {/* Opening this page does not create a conversation. The chat is
+                saved only when the buyer sends the first message. */}
+            <LinkButton href={`/inbox/new?item=${item.id}`} className="w-full">
+              Chat with seller
+            </LinkButton>
             <p className="mt-2 text-center text-caption text-muted">
               Ask about the item, agree on a price and meet on campus.
             </p>
           </div>
         )}
+
+        {!isOwner && <ReportListing itemId={item.id} isLoggedIn={Boolean(user)} />}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@ import ItemForm from "@/components/item-form";
 import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Sell · Sell It",
+  title: "Sell",
 };
 
 // This page is protected by proxy.ts: a visitor who is not logged in is

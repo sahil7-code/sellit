@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { removePhotos } from "@/lib/supabase/storage";
 import {
   isOwnPhotoUrl,
+  MAX_PHOTOS,
   validateItem,
   type ActionResult,
   type ItemWithPhotos,
@@ -29,13 +30,21 @@ export async function updateItem(
     return { error: "Please log in again." };
   }
 
-  const result = validateItem(draft, draft.imageUrls.length);
+  const imageUrls = Array.isArray(draft.imageUrls)
+    ? draft.imageUrls.filter((value): value is string => typeof value === "string")
+    : [];
+
+  const result = validateItem(draft, imageUrls.length);
   if (!result.ok) {
     return { error: result.error };
   }
 
+  if (imageUrls.length > MAX_PHOTOS) {
+    return { error: `You can add up to ${MAX_PHOTOS} photos.` };
+  }
+
   const { url } = getSupabaseEnv();
-  if (draft.imageUrls.some((photo) => !isOwnPhotoUrl(photo, url, user.id))) {
+  if (imageUrls.some((photo) => !isOwnPhotoUrl(photo, url, user.id))) {
     return { error: "One of the photos could not be verified. Please add it again." };
   }
 
@@ -59,23 +68,20 @@ export async function updateItem(
     .from("items")
     .update({
       ...result.values,
-      image_urls: draft.imageUrls,
+      image_urls: imageUrls,
     })
     .eq("id", itemId)
     .eq("seller_id", user.id)
     .select("id");
 
   if (error || !updated || updated.length === 0) {
-    return {
-      error: error
-        ? `Could not save the changes: ${error.message}`
-        : "This listing could not be found.",
-    };
+    if (error) console.error("Could not update item:", error.message);
+    return { error: error ? "Could not save the changes. Please try again." : "This listing could not be found." };
   }
 
   // Delete the photos that are no longer part of the listing.
   const oldPhotos = (existing.image_urls ?? []) as string[];
-  const removedPhotos = oldPhotos.filter((photo) => !draft.imageUrls.includes(photo));
+  const removedPhotos = oldPhotos.filter((photo) => !imageUrls.includes(photo));
   await removePhotos(supabase, removedPhotos);
 
   revalidatePath("/my-listings");
@@ -103,7 +109,8 @@ export async function markAsSold(itemId: string): Promise<ActionResult> {
 
   // No row updated = not your item (Row Level Security) or it is gone.
   if (error || !data || data.length === 0) {
-    return { error: error ? `Could not update the listing: ${error.message}` : "This listing could not be found." };
+    if (error) console.error("Could not mark item as sold:", error.message);
+    return { error: error ? "Could not update the listing. Please try again." : "This listing could not be found." };
   }
 
   revalidatePath("/my-listings");
@@ -140,7 +147,8 @@ export async function deleteItem(itemId: string): Promise<ActionResult> {
 
   // No row deleted = not your item (Row Level Security) or it is already gone.
   if (error || !data || data.length === 0) {
-    return { error: error ? `Could not delete the listing: ${error.message}` : "This listing could not be found." };
+    if (error) console.error("Could not delete item:", error.message);
+    return { error: error ? "Could not delete the listing. Please try again." : "This listing could not be found." };
   }
 
   await removePhotos(supabase, (existing?.image_urls ?? []) as string[]);

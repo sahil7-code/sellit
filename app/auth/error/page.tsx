@@ -3,7 +3,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "Link expired · Sell It",
+  title: "Link expired",
 };
 
 // The user lands here when a confirmation link is invalid, expired

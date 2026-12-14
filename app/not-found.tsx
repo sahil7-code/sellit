@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { LinkButton } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Not found · Sell It",
+  title: "Not found",
 };
 
 // Shown for deleted items and any other address that does not exist.

@@ -26,8 +26,13 @@ const spaceMono = Space_Mono({
   display: "swap",
 });
 
+// Page titles use the template, so a page that sets title: "Buy" becomes
+// "Buy · Sell It". Pages that already include "· Sell It" still work.
 export const metadata: Metadata = {
-  title: "Sell It",
+  title: {
+    default: "Sell It",
+    template: "%s · Sell It",
+  },
   description: "Buy and sell second-hand items on your college campus.",
 };
 

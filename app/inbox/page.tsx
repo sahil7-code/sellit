@@ -6,10 +6,17 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StatusChip } from "@/components/ui/chip";
 import { createClient } from "@/lib/supabase/server";
-import { isConversationUnread, one, otherPersonName, type ConversationRow, type Message } from "@/lib/chat";
+import {
+  DELETED_MESSAGE_TEXT,
+  isConversationUnread,
+  one,
+  otherPersonName,
+  type ConversationRow,
+  type Message,
+} from "@/lib/chat";
 
 export const metadata: Metadata = {
-  title: "Inbox · Sell It",
+  title: "Inbox",
 };
 
 // Lists every conversation the logged-in user is part of.
@@ -56,7 +63,7 @@ async function InboxList() {
       items ( id, title, status, price, image_urls, seller_id ),
       buyer:profiles!conversations_buyer_id_fkey ( full_name ),
       seller:profiles!conversations_seller_id_fkey ( full_name ),
-      messages ( id, conversation_id, sender_id, body, created_at )
+      messages!inner ( id, conversation_id, sender_id, body, created_at, deleted_at )
     `
     )
     .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
@@ -64,12 +71,13 @@ async function InboxList() {
     .limit(1, { foreignTable: "messages" });
 
   if (error) {
+    console.error("Could not load inbox:", error.message);
     return (
       <p
         role="alert"
         className="mt-6 border-2 border-accent bg-danger-soft px-4 py-3 text-small text-accent-strong"
       >
-        Could not load your inbox: {error.message}
+        Could not load your inbox right now. Please refresh and try again.
       </p>
     );
   }
@@ -161,7 +169,9 @@ async function InboxList() {
                       )}
                     >
                       {lastMessage
-                        ? `${lastMessage.sender_id === user.id ? "You: " : ""}${lastMessage.body}`
+                        ? lastMessage.deleted_at
+                          ? DELETED_MESSAGE_TEXT
+                          : `${lastMessage.sender_id === user.id ? "You: " : ""}${lastMessage.body}`
                         : "No messages yet. Say hi."}
                     </p>
                   </div>
