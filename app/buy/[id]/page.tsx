@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import ChatWithSellerButton from "@/components/chat-with-seller-button";
 import ItemGallery from "@/components/item-gallery";
-import { Button, LinkButton } from "@/components/ui/button";
+import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chip, StatusChip } from "@/components/ui/chip";
 import { cn } from "@/components/ui/cn";
@@ -161,12 +162,9 @@ async function ItemDetail({ params }: { params: Promise<{ id: string }> }) {
           </div>
         ) : (
           <div className="mt-6">
-            {/* Placeholder until Phase 4 builds real chat. */}
-            <Button type="button" disabled className="w-full">
-              Chat with seller
-            </Button>
+            <ChatWithSellerButton itemId={item.id} />
             <p className="mt-2 text-center text-caption text-muted">
-              Chat opens in Phase 4.
+              Ask about the item, agree on a price and meet on campus.
             </p>
           </div>
         )}

@@ -80,6 +80,7 @@ export async function updateItem(
 
   revalidatePath("/my-listings");
   revalidatePath("/buy");
+  revalidatePath("/inbox");
   redirect("/my-listings");
 }
 
@@ -107,6 +108,7 @@ export async function markAsSold(itemId: string): Promise<ActionResult> {
 
   revalidatePath("/my-listings");
   revalidatePath("/buy");
+  revalidatePath("/inbox");
   return { error: null };
 }
 

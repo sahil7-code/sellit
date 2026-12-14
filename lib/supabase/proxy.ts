@@ -3,8 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
 // Pages that require a logged-in user.
-// Add more paths here later (e.g. "/inbox").
-const PROTECTED_PREFIXES = ["/sell", "/my-listings"];
+const PROTECTED_PREFIXES = ["/sell", "/my-listings", "/inbox"];
 
 // Pages a logged-in user does not need to see.
 const AUTH_PAGES = ["/login", "/signup"];

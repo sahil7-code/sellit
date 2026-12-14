@@ -64,6 +64,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/my-listings" className={navLink}>
                 Listings
               </Link>
+              <Link href="/inbox" className={navLink}>
+                Inbox
+              </Link>
               {/* Shows "Log in", or the user's email + "Log out". */}
               <AuthStatus />
             </div>
